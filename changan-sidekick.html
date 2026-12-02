@@ -3,25 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sidekick">
 <title>Changan Sidekick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <script>
 /* =====================================================================
    EDIT YOUR DATA HERE
    ---------------------------------------------------------------------
-   Everything the app shows comes from this one block. Change the text
-   between the quotes, save the file, reload. Keep the commas and quotes.
+   Everything on the New and Objections tabs comes from this block.
+   Change the text between the quotes, save the file, reload.
+   Keep the commas and quotes.
+   (Used cars are added inside the app itself, not here.)
    ===================================================================== */
 const DATA = {
   models: [
     {
       id: "s07",
       name: "Deepal S07",
+      short: "S07",
       tagline: "Mid-size electric SUV",
       specs: {
-        price:    "£XX,XXX (fill in)",
+        price:    "£XX,XXX",
         range:    "XXX miles WLTP",
         battery:  "XX kWh",
         boot:     "XXX litres",
@@ -38,9 +46,10 @@ const DATA = {
     {
       id: "s05ev",
       name: "Deepal S05 EV",
+      short: "S05 EV",
       tagline: "Compact electric SUV",
       specs: {
-        price:    "£XX,XXX (fill in)",
+        price:    "£XX,XXX",
         range:    "XXX miles WLTP",
         battery:  "XX kWh",
         boot:     "XXX litres",
@@ -57,9 +66,10 @@ const DATA = {
     {
       id: "s05phev",
       name: "Deepal S05 PHEV",
+      short: "S05 PHEV",
       tagline: "Plug-in hybrid SUV",
       specs: {
-        price:    "£XX,XXX (fill in)",
+        price:    "£XX,XXX",
         range:    "XX miles electric / XXX miles total",
         battery:  "XX kWh",
         boot:     "XXX litres",
@@ -68,25 +78,25 @@ const DATA = {
       },
       milesPerKwh: 3.2,
       rivals: [
-        { rival: "Toyota RAV4 PHEV", point: "Write your comparison point here." },
-        { rival: "BYD Seal U DM-i",  point: "Write your comparison point here." },
-        { rival: "Kia Sportage PHEV",point: "Write your comparison point here." }
+        { rival: "Toyota RAV4 PHEV",  point: "Write your comparison point here." },
+        { rival: "BYD Seal U DM-i",   point: "Write your comparison point here." },
+        { rival: "Kia Sportage PHEV", point: "Write your comparison point here." }
       ]
     }
   ],
 
   objections: [
-    { worry: "I've never heard of Changan / Deepal.",
+    { worry: "I've never heard of Changan or Deepal.",
       answer: "Your answer here." },
     { worry: "What if I run out of charge on a long trip?",
       answer: "Your answer here." },
-    { worry: "Chinese cars — what about resale value?",
+    { worry: "What about resale value?",
       answer: "Your answer here." },
     { worry: "How long does the battery last?",
       answer: "Your answer here." },
     { worry: "Where do I get it serviced?",
       answer: "Your answer here." },
-    { worry: "I don't have a driveway / home charger.",
+    { worry: "I don't have a driveway or home charger.",
       answer: "Your answer here." }
   ],
 
@@ -102,281 +112,736 @@ const DATA = {
 </script>
 <style>
   :root {
-    --bg: #0e1116;
-    --card: #181c24;
-    --card-2: #20252f;
-    --line: #2c3340;
-    --text: #eef1f6;
-    --muted: #9aa4b5;
-    --accent: #3ea6ff;
-    --accent-ink: #04121f;
-    --good: #3ddc97;
-    --warn: #ffb547;
-    --radius: 16px;
-    --nav-h: 72px;
+    --bg: #0b0b0c;
+    --panel: #151517;
+    --panel-2: #1e1e21;
+    --rule: #2a2a2e;
+    --text: #ecebe7;
+    --muted: #8e8d88;
+    --accent: #f26b21;
+    --accent-ink: #160800;
+    --good: #a6d45a;
+    --plate: #f6c616;
+    --danger: #e5484d;
+    --nav-h: 64px;
+    --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
   body {
-    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
-    max-width: 640px; margin: 0 auto;
+    font: 17px/1.45 "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);
+    max-width: 600px; margin: 0 auto;
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 0 8px;
-  }
-  header h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
-  header h1 span { color: var(--accent); }
-  .edit-toggle {
-    min-height: 44px; padding: 0 16px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--card); color: var(--text);
-    font: inherit; font-size: 15px;
-  }
-  .edit-toggle[aria-pressed="true"] { background: var(--warn); color: #1d1300; border-color: var(--warn); }
+  body.view-used { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
 
-  h2 { font-size: 26px; margin: 12px 0 2px; }
-  .tagline { color: var(--muted); margin: 0 0 16px; }
-  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; }
+  /* header */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; border-bottom: 1px solid var(--rule); }
+  .brand { font-family: var(--cond); font-weight: 700; font-size: 19px; letter-spacing: .14em; text-transform: uppercase; }
+  .brand span { color: var(--muted); font-weight: 500; letter-spacing: .06em; margin-left: 6px; }
+  .txtbtn {
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 4px;
+    background: none; font-family: var(--cond); font-weight: 600; font-size: 16px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .txtbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .txtbtn.accent { color: var(--accent); border-color: transparent; }
+  .txtbtn.plain { border-color: transparent; color: var(--muted); }
 
-  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .spec {
-    background: var(--card); border-radius: var(--radius); padding: 14px;
-    min-height: 88px;
+  h1 { font-family: var(--cond); font-weight: 700; font-size: 38px; line-height: 1; margin: 0; letter-spacing: .01em; }
+  .kicker { font-family: var(--cond); font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 22px 0 6px; }
+  .sub { color: var(--muted); margin: 8px 0 0; }
+  h2 {
+    font-family: var(--cond); font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin: 34px 0 4px;
   }
-  .spec .label { font-size: 13px; color: var(--muted); }
-  .spec .value { font-size: 18px; font-weight: 650; margin-top: 4px; word-break: break-word; }
-  .spec.wide { grid-column: span 2; }
 
-  .item {
-    background: var(--card); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden;
+  /* model switch */
+  .seg { display: flex; margin-top: 16px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .seg button {
+    flex: 1; min-height: 50px; border: 0; background: none; color: var(--muted);
+    font-family: var(--cond); font-weight: 600; font-size: 17px; letter-spacing: .04em;
   }
-  .item summary {
-    list-style: none; cursor: pointer; padding: 18px 16px; min-height: 60px;
-    font-weight: 600; display: flex; justify-content: space-between; gap: 12px; align-items: center;
-  }
-  .item summary::-webkit-details-marker { display: none; }
-  .item summary::after { content: "+"; font-size: 24px; color: var(--accent); line-height: 1; }
-  .item[open] summary::after { content: "−"; }
-  .item .body { padding: 0 16px 18px; color: #d4dae4; white-space: pre-wrap; }
-  .vs { color: var(--muted); font-weight: 500; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button.on { background: var(--text); color: var(--bg); }
 
-  [contenteditable="true"] {
-    outline: 2px dashed var(--warn); outline-offset: 3px; border-radius: 6px;
-    background: rgba(255,181,71,.06);
+  .price { font-family: var(--cond); font-weight: 600; font-size: 46px; line-height: 1; margin-top: 20px; }
+  .price-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  dl.specs { margin: 18px 0 0; border-top: 1px solid var(--rule); }
+  dl.specs > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  dl.specs dt { color: var(--muted); flex: 0 0 auto; }
+  dl.specs dd { margin: 0; font-weight: 600; text-align: right; }
+
+  /* expanding rows */
+  .rows { border-top: 1px solid var(--rule); }
+  .row { border-bottom: 1px solid var(--rule); }
+  .row summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 17px 0; min-height: 58px; font-weight: 600; cursor: pointer;
   }
-  .edit-bar { display: none; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-  body.editing .edit-bar { display: flex; }
+  .row summary::-webkit-details-marker { display: none; }
+  .row summary::after {
+    content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin-right: 4px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-3px);
+    transition: transform .15s;
+  }
+  .row[open] summary::after { transform: rotate(-135deg) translateY(-2px); border-color: var(--accent); }
+  .row .ans { padding: 0 0 18px; color: #c9c8c3; white-space: pre-wrap; }
+  .vs { color: var(--muted); font-weight: 400; margin-right: 6px; }
+
+  [contenteditable="true"] { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 2px; }
+  .edit-bar { display: none; margin-top: 22px; gap: 10px; }
+  .editing .edit-bar { display: flex; }
+  .edit-note { display: none; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .editing .edit-note { display: block; }
+
+  /* buttons */
   .btn {
-    flex: 1; min-height: 56px; border-radius: 14px; border: 0; font: inherit; font-weight: 600;
-    background: var(--card-2); color: var(--text);
+    flex: 1; min-height: 54px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--rule);
+    background: var(--panel-2); font-family: var(--cond); font-weight: 600; font-size: 18px; letter-spacing: .04em;
   }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
-  .note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.danger { background: none; color: var(--danger); border-color: #3a2224; }
+  .btn:active { filter: brightness(1.15); }
 
   /* calculator */
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-  .stepper { display: flex; gap: 8px; }
+  .field { margin-top: 16px; }
+  .field > label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .stepper { display: flex; }
   .stepper button {
-    width: 60px; min-height: 60px; border-radius: 14px; border: 0;
-    background: var(--card-2); color: var(--text); font-size: 28px;
+    width: 64px; min-height: 58px; border: 1px solid var(--rule); background: var(--panel-2); font-size: 26px; line-height: 1;
   }
-  .stepper input, select {
-    flex: 1; min-width: 0; min-height: 60px; border-radius: 14px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font: inherit; font-size: 22px; font-weight: 600;
-    text-align: center; padding: 0 8px;
+  .stepper button:first-child { border-radius: 4px 0 0 4px; }
+  .stepper button:last-child { border-radius: 0 4px 4px 0; }
+  .stepper input {
+    flex: 1; min-width: 0; min-height: 58px; border: 1px solid var(--rule); border-left: 0; border-right: 0;
+    background: var(--panel); text-align: center; font-family: var(--cond); font-weight: 600; font-size: 26px;
   }
-  select { width: 100%; font-size: 18px; text-align: left; padding: 0 14px; appearance: none; }
-  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-  .result { background: var(--card); border-radius: var(--radius); padding: 16px; text-align: center; }
-  .result .label { font-size: 14px; color: var(--muted); }
-  .result .big { font-size: 30px; font-weight: 750; margin-top: 4px; }
-  .result.ev .big { color: var(--good); }
-  .saving {
-    grid-column: span 2; background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.4);
-    border-radius: var(--radius); padding: 16px; text-align: center;
+  select, .input, textarea {
+    width: 100%; min-height: 54px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel);
+    padding: 0 14px; font-size: 18px; appearance: none; -webkit-appearance: none;
   }
-  .saving .big { font-size: 34px; font-weight: 800; color: var(--good); }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%);
+    background-position: right 20px center, right 14px center; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px;
+  }
+  textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .totals { margin-top: 26px; border-top: 1px solid var(--rule); }
+  .totals > div { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .totals .label { color: var(--muted); }
+  .totals .val { font-family: var(--cond); font-weight: 600; font-size: 30px; }
+  .totals .ev .val { color: var(--good); }
+  .saving-box { margin-top: 16px; padding: 18px; background: var(--panel); border-left: 3px solid var(--good); }
+  .saving-box .val { font-family: var(--cond); font-weight: 700; font-size: 40px; line-height: 1.05; color: var(--good); }
+  .small { font-size: 14px; color: var(--muted); }
 
-  /* bottom nav – thumb zone */
-  nav {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: rgba(14,17,22,.96); border-top: 1px solid var(--line);
-    padding-bottom: env(safe-area-inset-bottom);
-    backdrop-filter: blur(10px);
+  /* used stock */
+  .search { margin-top: 18px; }
+  .cars { margin-top: 14px; display: grid; gap: 10px; }
+  .car {
+    display: block; width: 100%; text-align: left; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--panel); padding: 14px; color: var(--text);
   }
-  nav .row { display: flex; max-width: 640px; margin: 0 auto; }
-  nav button {
+  .car.sold { opacity: .5; }
+  .car-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .plate {
+    display: inline-block; background: var(--plate); color: #111; border-radius: 3px; padding: 1px 8px;
+    font-family: var(--cond); font-weight: 700; font-size: 18px; letter-spacing: .06em;
+  }
+  .plate.none { background: var(--panel-2); color: var(--muted); font-weight: 500; }
+  .status { font-family: var(--cond); font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .status.reserved { color: var(--accent); }
+  .car-name { font-weight: 600; font-size: 18px; margin-top: 10px; }
+  .car-bottom { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 2px; }
+  .car-meta { color: var(--muted); font-size: 15px; }
+  .car-price { font-family: var(--cond); font-weight: 600; font-size: 24px; white-space: nowrap; }
+  .empty { padding: 40px 10px; text-align: center; color: var(--muted); border: 1px dashed var(--rule); border-radius: 6px; margin-top: 14px; }
+  .backup { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .backup .btns { display: flex; gap: 10px; margin-top: 10px; }
+  .backup .btn { font-size: 16px; min-height: 48px; }
+  .add-bar {
+    display: none; position: fixed; left: 0; right: 0; z-index: 9;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: 10px 16px;
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+  }
+  .view-used .add-bar { display: block; }
+  .add-bar .btn { width: 100%; max-width: 568px; display: block; margin: 0 auto; min-height: 58px; }
+
+  /* car form overlay */
+  .overlay { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .overlay[hidden] { display: none; }
+  .ov-head {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; background: var(--bg); border-bottom: 1px solid var(--rule);
+  }
+  .ov-head strong { font-family: var(--cond); font-weight: 600; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; }
+  .ov-body { max-width: 600px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-inset-bottom) + 40px); }
+  .scan { padding: 14px; background: var(--panel); border-radius: 6px; }
+  .scan .btns { display: flex; gap: 10px; }
+  .scan-status { font-size: 15px; color: var(--muted); margin: 12px 0 0; }
+  .scan-status.busy { color: var(--text); }
+  .scan-status.ok { color: var(--good); }
+  .scan-status.err { color: var(--danger); }
+  .scan details { margin-top: 10px; }
+  .scan summary { font-size: 14px; color: var(--muted); padding: 6px 0; }
+  .scan pre { white-space: pre-wrap; font-size: 13px; color: #bdbcb7; background: var(--bg); padding: 10px; border-radius: 4px; max-height: 220px; overflow: auto; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .filled { border-color: var(--good) !important; box-shadow: inset 3px 0 0 var(--good); }
+  .form-foot { display: grid; gap: 10px; margin-top: 26px; }
+
+  /* bottom nav */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg);
+    border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs .in { display: flex; max-width: 600px; margin: 0 auto; }
+  nav.tabs button {
     flex: 1; min-height: var(--nav-h); border: 0; background: none; color: var(--muted);
-    font: inherit; font-size: 12px; font-weight: 600; padding: 6px 2px; line-height: 1.2;
+    font-family: var(--cond); font-weight: 600; font-size: 17px; letter-spacing: .06em; text-transform: uppercase;
   }
-  nav button b { display: block; font-size: 15px; margin-bottom: 2px; }
-  nav button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+  nav.tabs button.on { color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
 
-  section[hidden] { display: none; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 4px; font-weight: 600; z-index: 30;
+    opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Changan <span>Sidekick</span></h1>
-  <button class="edit-toggle" id="editToggle" aria-pressed="false">✎ Edit</button>
+
+<header class="top">
+  <div class="brand">Changan<span>Sidekick</span></div>
+  <button class="txtbtn" id="editToggle">Edit</button>
 </header>
 
-<main id="app"></main>
+<main>
+  <section id="v-new"></section>
+  <section id="v-used"></section>
+  <section id="v-obj"></section>
+  <section id="v-calc"></section>
+</main>
 
-<nav><div class="row" id="nav" role="tablist"></div></nav>
+<div class="add-bar"><button class="btn primary" id="addCar">Add a car</button></div>
+
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+
+<!-- add / edit used car -->
+<div class="overlay" id="carSheet" hidden role="dialog" aria-labelledby="sheetTitle">
+  <div class="ov-head">
+    <button class="txtbtn plain" id="sheetCancel">Cancel</button>
+    <strong id="sheetTitle">Add car</strong>
+    <button class="txtbtn accent" id="sheetSaveTop">Save</button>
+  </div>
+  <div class="ov-body">
+    <div class="scan">
+      <div class="btns">
+        <button class="btn primary" id="scanCam">Take photo</button>
+        <button class="btn" id="scanGal">From photos</button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" id="fileCam" hidden>
+      <input type="file" accept="image/*" id="fileGal" hidden>
+      <p class="scan-status" id="scanStatus">Snap the windscreen card, advert or V5C and the details below fill themselves in.</p>
+      <details id="rawWrap" hidden><summary>Text read from the photo</summary><pre id="rawText"></pre></details>
+    </div>
+
+    <form id="carForm" autocomplete="off">
+      <div class="field"><label for="f-reg">Registration</label>
+        <input class="input" id="f-reg" name="reg" autocapitalize="characters" placeholder="AB12 CDE"></div>
+      <div class="field"><label for="f-name">Make and model</label>
+        <input class="input" id="f-name" name="name" placeholder="Kia Sportage 1.6 GDi 2"></div>
+      <div class="grid2">
+        <div class="field"><label for="f-year">Year</label>
+          <input class="input" id="f-year" name="year" inputmode="numeric" placeholder="2019"></div>
+        <div class="field"><label for="f-mileage">Mileage</label>
+          <input class="input" id="f-mileage" name="mileage" inputmode="numeric" placeholder="45000"></div>
+        <div class="field"><label for="f-price">Price (£)</label>
+          <input class="input" id="f-price" name="price" inputmode="numeric" placeholder="12995"></div>
+        <div class="field"><label for="f-colour">Colour</label>
+          <input class="input" id="f-colour" name="colour" placeholder="Grey"></div>
+        <div class="field"><label for="f-fuel">Fuel</label>
+          <select id="f-fuel" name="fuel"><option value="">–</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in hybrid</option><option>Electric</option></select></div>
+        <div class="field"><label for="f-gearbox">Gearbox</label>
+          <select id="f-gearbox" name="gearbox"><option value="">–</option><option>Manual</option><option>Automatic</option></select></div>
+      </div>
+      <div class="field"><label for="f-status">Status</label>
+        <select id="f-status" name="status"><option>In stock</option><option>Reserved</option><option>Sold</option></select></div>
+      <div class="field"><label for="f-notes">Notes</label>
+        <textarea id="f-notes" name="notes" placeholder="Service history, owners, extras, condition…"></textarea></div>
+      <div class="form-foot">
+        <button type="submit" class="btn primary">Save car</button>
+        <button type="button" class="btn" id="shareCar" hidden>Share details</button>
+        <button type="button" class="btn danger" id="deleteCar" hidden>Delete car</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
-  const STORE_KEY = "changan-sidekick-edits-v1";
-  const SPEC_LABELS = [
-    ["price", "Price"], ["range", "Range"], ["battery", "Battery"],
-    ["boot", "Boot space"], ["charging", "Charging speed"], ["warranty", "Warranty"]
-  ];
+  "use strict";
+  const EDIT_KEY = "changan-sidekick-edits-v1";
+  const CARS_KEY = "changan-sidekick-used-v1";
+  const UI_KEY   = "changan-sidekick-ui-v1";
+  const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 
-  // Edits made on the phone are stored in the browser and layered over DATA.
-  function loadEdits() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
-  function saveEdits(e) { try { localStorage.setItem(STORE_KEY, JSON.stringify(e)); } catch (err) {} }
-  let edits = loadEdits();
-  const get = (key, fallback) => (key in edits ? edits[key] : fallback);
-
-  const app = document.getElementById("app");
-  const nav = document.getElementById("nav");
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const ed = (key, val) => `<span data-key="${key}">${esc(get(key, val))}</span>`;
-
-  const tabs = [];
-
-  // ---- model tabs ----
-  DATA.models.forEach(m => {
-    const specs = SPEC_LABELS.map(([k, label], i) =>
-      `<div class="spec${i === 0 ? " wide" : ""}"><div class="label">${label}</div>
-         <div class="value">${ed(`${m.id}.spec.${k}`, m.specs[k])}</div></div>`).join("");
-    const rivals = m.rivals.map((r, i) =>
-      `<details class="item"><summary><span><span class="vs">vs</span> ${ed(`${m.id}.rival.${i}.name`, r.rival)}</span></summary>
-         <div class="body">${ed(`${m.id}.rival.${i}.point`, r.point)}</div></details>`).join("");
-    tabs.push({
-      id: m.id, short: m.name.replace("Deepal ", ""), sub: m.name.includes("PHEV") ? "PHEV" : m.name.includes("EV") ? "EV" : "SUV",
-      html: `<h2>${esc(m.name)}</h2><p class="tagline">${esc(m.tagline)}</p>
-             <div class="specs">${specs}</div>
-             <h3>Vs rivals</h3>${rivals}`
-    });
-  });
-  // fix short labels: "S05 EV" -> "S05" with sub "EV"
-  tabs.forEach(t => { t.short = t.short.split(" ")[0]; });
-
-  // ---- objections ----
-  tabs.push({
-    id: "obj", short: "Worries", sub: "answers",
-    html: `<h2>Objections</h2><p class="tagline">Tap a worry to see your answer.</p>` +
-      DATA.objections.map((o, i) =>
-        `<details class="item"><summary>${ed(`obj.${i}.worry`, o.worry)}</summary>
-           <div class="body">${ed(`obj.${i}.answer`, o.answer)}</div></details>`).join("")
-  });
-
-  // ---- calculator ----
-  const c = DATA.calculator;
-  tabs.push({
-    id: "calc", short: "£ Costs", sub: "EV vs petrol",
-    html: `<h2>Running costs</h2><p class="tagline">Monthly fuel cost, EV vs petrol.</p>
-      <div class="field"><label for="cModel">Car</label>
-        <select id="cModel">${DATA.models.map((m, i) => `<option value="${i}">${esc(m.name)} (${m.milesPerKwh} mi/kWh)</option>`).join("")}</select></div>
-      ${stepper("weeklyMiles", "Weekly miles", c.weeklyMiles, 10, 0)}
-      ${stepper("kwhPrice", "Home electricity (£ per kWh)", c.kwhPrice, 0.01, 2)}
-      ${stepper("petrolPrice", "Petrol (£ per litre)", c.petrolPrice, 0.01, 2)}
-      ${stepper("petrolMpg", "Petrol car mpg", c.petrolMpg, 1, 0)}
-      <div class="results">
-        <div class="result ev"><div class="label">EV / month</div><div class="big" id="rEv">–</div></div>
-        <div class="result"><div class="label">Petrol / month</div><div class="big" id="rPetrol">–</div></div>
-        <div class="saving"><div class="label">Customer saves</div><div class="big" id="rSave">–</div>
-          <div class="note" id="rYear"></div></div>
-      </div>
-      <p class="note">Assumes all charging at home. Uses UK gallons (4.546 L). Monthly = weekly × 52 ÷ 12.</p>`
-  });
-
-  function stepper(id, label, val, step, dp) {
-    return `<div class="field"><label for="${id}">${label}</label><div class="stepper">
-      <button type="button" data-step="${id}" data-d="-${step}" aria-label="Decrease">−</button>
-      <input id="${id}" type="number" inputmode="decimal" step="${step}" value="${val}" data-dp="${dp}">
-      <button type="button" data-step="${id}" data-d="${step}" aria-label="Increase">+</button></div></div>`;
-  }
-
-  // ---- render ----
-  app.innerHTML = tabs.map(t => `<section id="tab-${t.id}" hidden>${t.html}
-     ${t.id !== "calc" ? `<div class="edit-bar"><button class="btn" data-reset>Reset to file</button>
-       <button class="btn primary" data-done>Done</button></div>
-       <p class="note edit-hint" hidden>Edits save on this phone only. To make them permanent, update the DATA list at the top of the file.</p>` : ""}
-     </section>`).join("");
-  nav.innerHTML = tabs.map(t => `<button role="tab" data-tab="${t.id}"><b>${esc(t.short)}</b>${esc(t.sub)}</button>`).join("");
-
-  function show(id) {
-    tabs.forEach(t => {
-      document.getElementById("tab-" + t.id).hidden = t.id !== id;
-      nav.querySelector(`[data-tab="${t.id}"]`).setAttribute("aria-selected", t.id === id);
-    });
-    try { localStorage.setItem(STORE_KEY + ".tab", id); } catch (e) {}
-    window.scrollTo(0, 0);
-  }
-  nav.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) show(b.dataset.tab); });
-  let start = tabs[0].id;
-  try { const s = localStorage.getItem(STORE_KEY + ".tab"); if (tabs.some(t => t.id === s)) start = s; } catch (e) {}
-  show(start);
-
-  // ---- edit mode ----
-  const toggle = document.getElementById("editToggle");
-  function setEditing(on) {
-    document.body.classList.toggle("editing", on);
-    toggle.setAttribute("aria-pressed", on);
-    toggle.textContent = on ? "✓ Done" : "✎ Edit";
-    document.querySelectorAll("[data-key]").forEach(el => el.contentEditable = on);
-    document.querySelectorAll(".edit-hint").forEach(el => el.hidden = !on);
-    if (on) document.querySelectorAll("#app details").forEach(d => d.open = true);
-  }
-  toggle.addEventListener("click", () => setEditing(!document.body.classList.contains("editing")));
-  app.addEventListener("input", e => {
-    const el = e.target.closest("[data-key]"); if (!el) return;
-    edits[el.dataset.key] = el.innerText; saveEdits(edits);
-  });
-  // stop taps on editable summary text from collapsing the card
-  app.addEventListener("click", e => {
-    if (document.body.classList.contains("editing") && e.target.closest("summary [data-key]")) e.preventDefault();
-    if (e.target.closest("[data-done]")) setEditing(false);
-    if (e.target.closest("[data-reset]") && confirm("Discard all edits made on this phone and go back to the file's values?")) {
-      edits = {}; saveEdits(edits); location.reload();
-    }
-  });
-  app.addEventListener("keydown", e => {
-    if (e.key === " " && e.target.closest("summary [data-key]")) e.stopPropagation();
-  });
-
-  // ---- calculator logic ----
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
   const $ = id => document.getElementById(id);
-  const gbp = n => "£" + n.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  function calc() {
-    const miles = +$("weeklyMiles").value || 0;
-    const kwh = +$("kwhPrice").value || 0;
-    const petrol = +$("petrolPrice").value || 0;
-    const mpg = +$("petrolMpg").value || 0;
-    const mpk = DATA.models[+$("cModel").value].milesPerKwh || 1;
-    const monthlyMiles = miles * 52 / 12;
-    const ev = monthlyMiles / mpk * kwh;
-    const pet = mpg > 0 ? monthlyMiles / mpg * 4.546 * petrol : 0;
-    $("rEv").textContent = gbp(ev);
-    $("rPetrol").textContent = gbp(pet);
-    const save = pet - ev;
-    $("rSave").textContent = (save < 0 ? "−" : "") + gbp(Math.abs(save)) + " / mo";
-    $("rYear").textContent = `That's ${gbp(Math.abs(save) * 12)} a year (${Math.round(monthlyMiles)} miles/month).`;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const money = n => "£" + Math.round(n).toLocaleString("en-GB");
+  const digits = s => String(s || "").replace(/[^\d]/g, "");
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
   }
-  document.getElementById("tab-calc").addEventListener("input", calc);
-  document.getElementById("tab-calc").addEventListener("change", calc);
-  document.getElementById("tab-calc").addEventListener("click", e => {
+
+  /* ---------------- text you can edit on the phone ---------------- */
+  let edits = store.get(EDIT_KEY, {});
+  const val = (key, fallback) => (key in edits ? edits[key] : fallback);
+  const ed = (key, fallback) => `<span data-key="${key}">${esc(val(key, fallback))}</span>`;
+  const ui = Object.assign({ view: "new", model: DATA.models[0].id }, store.get(UI_KEY, {}));
+  const saveUi = () => store.set(UI_KEY, ui);
+
+  const editBar = `<div class="edit-bar"><button class="btn" data-reset>Reset to file</button><button class="btn primary" data-done>Done</button></div>
+    <p class="edit-note">Changes here are saved on this phone only. To keep them for good, copy them into the DATA list at the top of the file.</p>`;
+
+  /* ---------------- New models ---------------- */
+  const SPEC_ROWS = [["range", "Range"], ["battery", "Battery"], ["boot", "Boot space"], ["charging", "Charging"], ["warranty", "Warranty"]];
+  $("v-new").innerHTML =
+    `<div class="seg" id="modelSeg">${DATA.models.map(m => `<button data-model="${m.id}">${esc(m.short || m.name)}</button>`).join("")}</div>` +
+    DATA.models.map(m => `<div class="model" data-model-body="${m.id}" hidden>
+      <div class="kicker">${esc(m.tagline)}</div>
+      <h1>${esc(m.name)}</h1>
+      <div class="price">${ed(m.id + ".spec.price", m.specs.price)}</div>
+      <div class="price-label">Price</div>
+      <dl class="specs">${SPEC_ROWS.map(([k, label]) => `<div><dt>${label}</dt><dd>${ed(`${m.id}.spec.${k}`, m.specs[k])}</dd></div>`).join("")}</dl>
+      <h2>Against the competition</h2>
+      <div class="rows">${m.rivals.map((r, i) => `<details class="row"><summary><span><span class="vs">vs</span>${ed(`${m.id}.rival.${i}.name`, r.rival)}</span></summary>
+        <div class="ans">${ed(`${m.id}.rival.${i}.point`, r.point)}</div></details>`).join("")}</div>
+    </div>`).join("") + editBar;
+
+  function showModel(id) {
+    if (!DATA.models.some(m => m.id === id)) id = DATA.models[0].id;
+    ui.model = id; saveUi();
+    document.querySelectorAll("[data-model]").forEach(b => b.classList.toggle("on", b.dataset.model === id));
+    document.querySelectorAll("[data-model-body]").forEach(el => el.hidden = el.dataset.modelBody !== id);
+  }
+  $("modelSeg").addEventListener("click", e => { const b = e.target.closest("[data-model]"); if (b) showModel(b.dataset.model); });
+
+  /* ---------------- Objections ---------------- */
+  $("v-obj").innerHTML = `<div class="kicker">Handling worries</div><h1>Objections</h1>
+    <p class="sub">Tap a question to see your answer.</p><h2>&nbsp;</h2>
+    <div class="rows">${DATA.objections.map((o, i) => `<details class="row"><summary>${ed(`obj.${i}.worry`, o.worry)}</summary>
+      <div class="ans">${ed(`obj.${i}.answer`, o.answer)}</div></details>`).join("")}</div>` + editBar;
+
+  /* ---------------- Running costs ---------------- */
+  const c = DATA.calculator;
+  const stepper = (id, label, v, step, dp) => `<div class="field"><label for="${id}">${label}</label><div class="stepper">
+      <button type="button" data-step="${id}" data-d="-${step}" aria-label="Less">−</button>
+      <input id="${id}" type="number" inputmode="decimal" step="${step}" value="${Number(v).toFixed(dp)}" data-dp="${dp}">
+      <button type="button" data-step="${id}" data-d="${step}" aria-label="More">+</button></div></div>`;
+  $("v-calc").innerHTML = `<div class="kicker">Fuel bills</div><h1>Running costs</h1>
+    <p class="sub">What a customer would spend each month, electric vs petrol.</p>
+    <div class="field"><label for="cModel">Car</label>
+      <select id="cModel">${DATA.models.map((m, i) => `<option value="${i}">${esc(m.name)} — ${m.milesPerKwh} mi/kWh</option>`).join("")}</select></div>
+    ${stepper("weeklyMiles", "Miles per week", c.weeklyMiles, 10, 0)}
+    ${stepper("kwhPrice", "Home electricity, £ per kWh", c.kwhPrice, 0.01, 2)}
+    ${stepper("petrolPrice", "Petrol, £ per litre", c.petrolPrice, 0.01, 2)}
+    ${stepper("petrolMpg", "Their petrol car, mpg", c.petrolMpg, 1, 0)}
+    <div class="totals">
+      <div class="ev"><span class="label">Electric, per month</span><span class="val" id="rEv">–</span></div>
+      <div><span class="label">Petrol, per month</span><span class="val" id="rPetrol">–</span></div>
+    </div>
+    <div class="saving-box"><div class="small" id="rSaveLabel">Saving</div><div class="val" id="rSave">–</div><div class="small" id="rYear"></div></div>
+    <p class="small">Assumes charging at home. UK gallons (4.546 litres). A month is weekly miles × 52 ÷ 12.</p>`;
+
+  function calc() {
+    const n = id => Math.max(0, +$(id).value || 0);
+    const monthlyMiles = n("weeklyMiles") * 52 / 12;
+    const mpk = DATA.models[+$("cModel").value].milesPerKwh || 1;
+    const ev = monthlyMiles / mpk * n("kwhPrice");
+    const mpg = n("petrolMpg");
+    const petrol = mpg ? monthlyMiles / mpg * 4.546 * n("petrolPrice") : 0;
+    const save = petrol - ev;
+    $("rEv").textContent = money(ev);
+    $("rPetrol").textContent = money(petrol);
+    $("rSaveLabel").textContent = save >= 0 ? "They save" : "Electric costs more by";
+    $("rSave").textContent = money(Math.abs(save)) + " a month";
+    $("rYear").textContent = `${money(Math.abs(save) * 12)} a year, on about ${Math.round(monthlyMiles).toLocaleString("en-GB")} miles a month.`;
+  }
+  const calcView = $("v-calc");
+  calcView.addEventListener("input", calc);
+  calcView.addEventListener("change", calc);
+  calcView.addEventListener("click", e => {
     const b = e.target.closest("[data-step]"); if (!b) return;
-    const inp = $(b.dataset.step), dp = +inp.dataset.dp;
-    inp.value = Math.max(0, (+inp.value || 0) + +b.dataset.d).toFixed(dp);
+    const inp = $(b.dataset.step);
+    inp.value = Math.max(0, (+inp.value || 0) + +b.dataset.d).toFixed(+inp.dataset.dp);
     calc();
   });
   calc();
+
+  /* ---------------- Used stock ---------------- */
+  let cars = store.get(CARS_KEY, []);
+  if (!Array.isArray(cars)) cars = [];
+  const saveCars = () => {
+    if (!store.set(CARS_KEY, cars)) alert("Couldn't save — this phone's storage for the app may be full or blocked (private browsing?).");
+  };
+
+  $("v-used").innerHTML = `<div class="kicker" id="usedCount">Used stock</div><h1>Used cars</h1>
+    <input class="input search" type="search" id="usedSearch" placeholder="Search reg, model, colour…" aria-label="Search used cars">
+    <div class="cars" id="carList"></div>
+    <div class="backup">
+      <div class="small">Your used stock is stored on this phone only. Save a backup file now and then so you don't lose it.</div>
+      <div class="btns"><button class="btn" id="exportBtn">Save backup</button><button class="btn" id="importBtn">Load backup</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>`;
+
+  const carTitle = car => [car.year, car.name].filter(Boolean).join(" ") || "Untitled car";
+  const carMeta = car => [car.mileage ? (+car.mileage).toLocaleString("en-GB") + " mi" : "", car.fuel, car.gearbox, car.colour].filter(Boolean).join(" · ");
+
+  function renderCars() {
+    const q = $("usedSearch").value.trim().toLowerCase();
+    const order = { "In stock": 0, "Reserved": 1, "Sold": 2 };
+    const list = cars
+      .filter(car => !q || [car.reg, car.name, car.year, car.colour, car.fuel, car.notes].join(" ").toLowerCase().replace(/\s/g, "").includes(q.replace(/\s/g, "")))
+      .sort((a, b) => (order[a.status] || 0) - (order[b.status] || 0) || (b.added || 0) - (a.added || 0));
+    const inStock = cars.filter(c => c.status !== "Sold").length;
+    $("usedCount").textContent = cars.length ? `${inStock} available · ${cars.length} total` : "Used stock";
+    $("carList").innerHTML = list.length ? list.map(car => `
+      <button class="car${car.status === "Sold" ? " sold" : ""}" data-car="${esc(car.id)}">
+        <div class="car-top"><span class="plate${car.reg ? "" : " none"}">${esc(car.reg || "No reg")}</span>
+          <span class="status ${car.status === "Reserved" ? "reserved" : ""}">${esc(car.status || "In stock")}</span></div>
+        <div class="car-name">${esc(carTitle(car))}</div>
+        <div class="car-bottom"><span class="car-meta">${esc(carMeta(car))}</span>
+          <span class="car-price">${car.price ? money(+car.price) : ""}</span></div>
+      </button>`).join("")
+      : `<div class="empty">${cars.length ? "No cars match that search." : "No used cars yet.<br>Tap <b>Add a car</b> below — you can fill it in from a photo."}</div>`;
+  }
+  $("usedSearch").addEventListener("input", renderCars);
+  $("carList").addEventListener("click", e => { const b = e.target.closest("[data-car]"); if (b) openCar(b.dataset.car); });
+
+  /* form */
+  const FIELDS = ["reg", "name", "year", "mileage", "price", "colour", "fuel", "gearbox", "status", "notes"];
+  const form = $("carForm");
+  let editingId = null;
+
+  function resetScanUi() {
+    setScanStatus("Snap the windscreen card, advert or V5C and the details below fill themselves in.", "");
+    $("rawWrap").hidden = true; $("rawText").textContent = "";
+    form.querySelectorAll(".filled").forEach(el => el.classList.remove("filled"));
+  }
+  function openCar(id) {
+    const car = id ? cars.find(c => c.id === id) : null;
+    editingId = car ? car.id : null;
+    form.reset();
+    FIELDS.forEach(f => { if (car && car[f] != null) form.elements[f].value = car[f]; });
+    if (!car) form.elements.status.value = "In stock";
+    $("sheetTitle").textContent = car ? "Edit car" : "Add car";
+    $("shareCar").hidden = $("deleteCar").hidden = !car;
+    resetScanUi();
+    $("carSheet").hidden = false; $("carSheet").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    history.pushState({ sheet: true }, "");
+  }
+  function closeSheet(fromPop) {
+    if ($("carSheet").hidden) return;
+    $("carSheet").hidden = true; document.body.style.overflow = "";
+    if (!fromPop && history.state && history.state.sheet) history.back();
+  }
+  window.addEventListener("popstate", () => closeSheet(true));
+
+  function readForm() {
+    const car = {};
+    FIELDS.forEach(f => car[f] = form.elements[f].value.trim());
+    car.reg = car.reg.toUpperCase().replace(/\s+/g, " ");
+    car.year = digits(car.year).slice(0, 4);
+    car.mileage = digits(car.mileage);
+    car.price = digits(car.price.replace(/\.\d{1,2}$/, ""));
+    return car;
+  }
+  function saveCar() {
+    const data = readForm();
+    if (!FIELDS.some(f => f !== "status" && data[f])) { toast("Add at least one detail first"); return; }
+    if (editingId) {
+      const i = cars.findIndex(c => c.id === editingId);
+      cars[i] = Object.assign({}, cars[i], data, { updated: Date.now() });
+    } else {
+      cars.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), added: Date.now() }, data));
+    }
+    saveCars(); renderCars(); closeSheet(); toast(editingId ? "Car updated" : "Car added");
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); saveCar(); });
+  $("sheetSaveTop").addEventListener("click", saveCar);
+  $("sheetCancel").addEventListener("click", () => closeSheet());
+  $("addCar").addEventListener("click", () => openCar(null));
+  $("deleteCar").addEventListener("click", () => {
+    const car = cars.find(c => c.id === editingId);
+    if (!car || !confirm(`Delete ${carTitle(car)}${car.reg ? " (" + car.reg + ")" : ""}?`)) return;
+    cars = cars.filter(c => c.id !== editingId); saveCars(); renderCars(); closeSheet(); toast("Car deleted");
+  });
+  $("shareCar").addEventListener("click", async () => {
+    const car = readForm();
+    const lines = [carTitle(car),
+      car.price && "Price: " + money(+car.price),
+      car.mileage && "Mileage: " + (+car.mileage).toLocaleString("en-GB") + " miles",
+      car.fuel && "Fuel: " + car.fuel, car.gearbox && "Gearbox: " + car.gearbox,
+      car.colour && "Colour: " + car.colour, car.reg && "Reg: " + car.reg,
+      car.notes && "\n" + car.notes].filter(Boolean);
+    const text = lines.join("\n");
+    try {
+      if (navigator.share) { await navigator.share({ text }); return; }
+      await navigator.clipboard.writeText(text); toast("Details copied — paste into a message");
+    } catch (e) { if (e && e.name !== "AbortError") toast("Couldn't share on this phone"); }
+  });
+
+  /* backup */
+  $("exportBtn").addEventListener("click", () => {
+    if (!cars.length) { toast("No cars to back up yet"); return; }
+    const blob = new Blob([JSON.stringify({ app: "changan-sidekick", version: 1, saved: new Date().toISOString(), cars }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "used-stock-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed) ? parsed : parsed.cars;
+      if (!Array.isArray(incoming)) throw new Error("bad file");
+      const byId = new Map(cars.map(c => [c.id, c]));
+      let added = 0;
+      incoming.forEach(c => { if (c && c.id) { if (!byId.has(c.id)) added++; byId.set(c.id, c); } });
+      cars = [...byId.values()]; saveCars(); renderCars();
+      toast(`Loaded ${incoming.length} cars (${added} new)`);
+    } catch (err) { alert("That doesn't look like a Sidekick backup file."); }
+  });
+
+  /* ---------------- Photo scanning ---------------- */
+  function setScanStatus(msg, kind) { const s = $("scanStatus"); s.textContent = msg; s.className = "scan-status " + (kind || ""); }
+
+  let ocrWorker = null, ocrProgress = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script"); s.src = src; s.onload = resolve;
+      s.onerror = () => { s.remove(); reject(new Error("script")); }; document.head.appendChild(s);
+    });
+  }
+  async function getWorker() {
+    if (!window.Tesseract) await loadScript(TESSERACT_URL);
+    if (!ocrWorker) {
+      ocrWorker = Tesseract.createWorker("eng", 1, { logger: m => ocrProgress && ocrProgress(m) });
+      ocrWorker.catch(() => { ocrWorker = null; });
+    }
+    return ocrWorker;
+  }
+  async function photoToCanvas(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * scale); cv.height = Math.round(img.naturalHeight * scale);
+      const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      const px = ctx.getImageData(0, 0, cv.width, cv.height), d = px.data;
+      for (let i = 0; i < d.length; i += 4) {   // greyscale + a little contrast helps the reader
+        let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+      ctx.putImageData(px, 0, 0);
+      return cv;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  let scanning = false;
+  async function scanPhoto(file) {
+    if (!file || scanning) return;
+    scanning = true;
+    $("scanCam").disabled = $("scanGal").disabled = true;
+    form.querySelectorAll(".filled").forEach(el => el.classList.remove("filled"));
+    setScanStatus("Getting the text reader ready…", "busy");
+    ocrProgress = m => {
+      if (m.status === "recognizing text") setScanStatus(`Reading the photo… ${Math.round((m.progress || 0) * 100)}%`, "busy");
+      else if (/loading/.test(m.status || "")) setScanStatus("Getting the text reader ready… (first time takes a moment)", "busy");
+    };
+    try {
+      const [worker, canvas] = await Promise.all([getWorker(), photoToCanvas(file)]);
+      const { data } = await worker.recognize(canvas);
+      const text = (data && data.text || "").trim();
+      $("rawText").textContent = text || "(no text found)";
+      $("rawWrap").hidden = false;
+      const found = parseListing(text);
+      let n = 0;
+      Object.keys(found).forEach(k => {
+        const el = form.elements[k]; if (!el) return;
+        el.value = found[k]; el.classList.add("filled"); n++;
+      });
+      if (n) setScanStatus(`Filled ${n} field${n > 1 ? "s" : ""} from the photo (outlined green). Check them before saving.`, "ok");
+      else setScanStatus("Couldn't pick out the details. Try again closer, straight on and in good light — or type them in.", "err");
+    } catch (err) {
+      setScanStatus(navigator.onLine === false
+        ? "Scanning needs an internet connection. You can still type the details in."
+        : "Couldn't read that photo. Try another one, or type the details in.", "err");
+    } finally {
+      scanning = false; ocrProgress = null;
+      $("scanCam").disabled = $("scanGal").disabled = false;
+    }
+  }
+  $("scanCam").addEventListener("click", () => $("fileCam").click());
+  $("scanGal").addEventListener("click", () => $("fileGal").click());
+  ["fileCam", "fileGal"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; scanPhoto(f); }));
+
+  /* Pulls car details out of messy photo text. Anything it can't find is left blank. */
+  const MAKES = ["Alfa Romeo", "Land Rover", "Range Rover", "Mercedes-Benz", "Mercedes", "Lynk & Co", "Aston Martin", "Abarth", "Audi", "BMW", "BYD",
+    "Changan", "Chery", "Citroen", "Citroën", "Cupra", "Dacia", "Deepal", "DS", "Fiat", "Ford", "Genesis", "GWM", "Honda", "Hyundai", "Jaecoo",
+    "Jaguar", "Jeep", "Kia", "Leapmotor", "Lexus", "Mazda", "MG", "Mini", "Mitsubishi", "Nissan", "Omoda", "Peugeot", "Polestar", "Porsche",
+    "Renault", "Seat", "Skoda", "Škoda", "Smart", "SsangYong", "KGM", "Subaru", "Suzuki", "Tesla", "Toyota", "Vauxhall", "Volkswagen", "VW",
+    "Volvo", "Xpeng", "Zeekr"];
+  const COLOURS = ["black", "white", "silver", "grey", "gray", "blue", "red", "green", "orange", "yellow", "brown", "beige", "bronze", "gold", "purple", "maroon"];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function parseListing(raw) {
+    const text = String(raw || "").replace(/[|]/g, " ").replace(/[ \t]+/g, " ");
+    const out = {};
+    const maxYear = new Date().getFullYear() + 1;
+
+    // registration (current UK format, fixing common misreads of 0/1/5 in the number part)
+    const regRe = /\b([A-Z]{2})\s?([0-9OIS]{2})\s?([A-Z]{3})\b/g;
+    for (let m; (m = regRe.exec(text.toUpperCase()));) {
+      const mid = m[2].replace(/O/g, "0").replace(/I/g, "1").replace(/S/g, "5");
+      if (/\d/.test(m[2]) && /^\d\d$/.test(mid)) { out.reg = m[1] + mid + " " + m[3]; break; }
+    }
+
+    // year — prefer a labelled one, otherwise the first sensible four-digit year
+    let ym = /(?:year|registered|registration|first reg\w*|reg(?:\.|istered)? date|date of first)[^\d\n]{0,25}(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-])?((?:19|20)\d\d)\b/i.exec(text);
+    if (!ym) {
+      const yRe = /(^|[^\d,£.])((?:19[89]|20[0-4])\d)(?!\d|[,.]\d)/g;
+      for (let m; (m = yRe.exec(text));) if (+m[2] <= maxYear) { ym = [null, m[2]]; break; }
+    }
+    if (ym && +ym[1] >= 1980 && +ym[1] <= maxYear) out.year = ym[1];
+
+    // mileage
+    let miles = null, m;
+    if ((m = /mileage\D{0,10}?(\d[\d,.]{0,8})/i.exec(text))) miles = digits(m[1].replace(/\.\d$/, ""));
+    else if ((m = /(\d{1,3}(?:\.\d)?)\s?k\s?(?:miles|mi|mls)\b/i.exec(text))) miles = String(Math.round(parseFloat(m[1]) * 1000));
+    else {
+      const re = /(\d{1,3}(?:[,.]\d{3})+|\d{2,6})\s?(?:miles|mls|mi)\b/gi;
+      while ((m = re.exec(text))) {
+        const lineBefore = text.slice(0, m.index).split("\n").pop().slice(-25);
+        if (/range|electric|\bev\b|wltp|battery/i.test(lineBefore)) continue;
+        miles = digits(m[1]); break;
+      }
+    }
+    if (miles && +miles <= 500000) out.mileage = String(+miles);
+
+    // price — the biggest £ figure that isn't a monthly payment or deposit
+    const prices = [];
+    const pRe = /£\s?(\d{1,3}(?:[,.]\d{3})+|\d{3,6})(?![\d])/g;
+    while ((m = pRe.exec(text))) {
+      const after = text.slice(m.index + m[0].length, m.index + m[0].length + 16);
+      const before = text.slice(Math.max(0, m.index - 22), m.index);
+      if (/^\s*(p\/?m|pm\b|per|\/|a month|monthly|pcm|x\s?\d)/i.test(after)) continue;
+      if (/(deposit|month|saving|save|was|tax|road fund|admin|fee)\W*$/i.test(before)) continue;
+      const v = +digits(m[1]);
+      if (v >= 300 && v <= 300000) prices.push(v);
+    }
+    if (!prices.length && (m = /price\D{0,6}(\d{1,3}(?:,\d{3})+|\d{3,6})\b/i.exec(text))) prices.push(+digits(m[1]));
+    if (prices.length) out.price = String(Math.max(...prices));
+
+    // make and model — the line that mentions a known make, up to a few words after it
+    const lines = String(raw || "").split(/\n/);
+    outer: for (const line of lines) {
+      for (const make of MAKES) {
+        const mm = new RegExp("(^|[^A-Za-z])(" + reEsc(make) + ")(?![A-Za-z])", "i").exec(line);
+        if (!mm) continue;
+        const rest = line.slice(mm.index + mm[1].length + mm[2].length).trim().split(/\s+/);
+        const words = [make];
+        for (const w of rest) {
+          if (!w || /£|^\(?\d{4}\)?$|^miles?$|^mileage|^reg|^price|^colou?r|[:;]/i.test(w) || words.length >= 6) break;
+          words.push(w);
+        }
+        out.name = words.join(" ").replace(/[,.\-]+$/, "");
+        break outer;
+      }
+    }
+
+    // fuel
+    if (/plug-?in|\bphev\b/i.test(text)) out.fuel = "Plug-in hybrid";
+    else if (/\bhybrid\b/i.test(text)) out.fuel = "Hybrid";
+    else if (/\bdiesel\b|\b(?:tdi|crdi|dci|hdi|bluehdi|cdti)\b/i.test(text)) out.fuel = "Diesel";
+    else if (/\bpetrol\b|\b(?:tsi|tfsi|gdi|ecoboost|vti|puretech)\b/i.test(text)) out.fuel = "Petrol";
+    else if (/\b(?:fully )?electric\b|\bbev\b/i.test(text)) out.fuel = "Electric";
+
+    // gearbox
+    const gm = /\b(automatic|auto|dsg|cvt|semi-auto|manual)\b/i.exec(text);
+    if (gm) out.gearbox = /manual/i.test(gm[1]) ? "Manual" : "Automatic";
+
+    // colour — prefer "Colour: X", otherwise the first colour word
+    const cm = new RegExp("colou?r\\s*[:\\-]?\\s*([A-Za-z]+(?:\\s(?:" + COLOURS.join("|") + "))?)", "i").exec(text);
+    if (cm && !/^(code|coded|matched)$/i.test(cm[1])) out.colour = cm[1].split(" ").map(cap).join(" ");
+    else {
+      const cw = new RegExp("\\b(" + COLOURS.join("|") + ")\\b", "i").exec(text);
+      if (cw) out.colour = cap(cw[1]).replace("Gray", "Grey");
+    }
+    return out;
+  }
+  window.parseListing = parseListing; // handy for testing
+
+  /* ---------------- tabs + edit mode ---------------- */
+  const VIEWS = [["new", "New"], ["used", "Used"], ["obj", "Objections"], ["calc", "Costs"]];
+  $("tabs").innerHTML = VIEWS.map(([id, label]) => `<button data-view="${id}">${label}</button>`).join("");
+  function showView(id) {
+    if (!VIEWS.some(v => v[0] === id)) id = "new";
+    ui.view = id; saveUi();
+    setEditing(false);
+    VIEWS.forEach(([v]) => { $("v-" + v).hidden = v !== id; });
+    document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
+    document.body.className = "view-" + id;
+    $("editToggle").hidden = !(id === "new" || id === "obj");
+    window.scrollTo(0, 0);
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) showView(b.dataset.view); });
+
+  function setEditing(on) {
+    document.documentElement.classList.toggle("editing", on);
+    $("editToggle").classList.toggle("on", on);
+    $("editToggle").textContent = on ? "Done" : "Edit";
+    document.querySelectorAll("[data-key]").forEach(el => el.contentEditable = on ? "true" : "false");
+    if (on) document.querySelectorAll("main details").forEach(d => d.open = true);
+  }
+  $("editToggle").addEventListener("click", () => setEditing(!document.documentElement.classList.contains("editing")));
+  const main = document.querySelector("main");
+  main.addEventListener("input", e => {
+    const el = e.target.closest("[data-key]"); if (!el) return;
+    edits[el.dataset.key] = el.innerText; store.set(EDIT_KEY, edits);
+  });
+  main.addEventListener("click", e => {
+    if (document.documentElement.classList.contains("editing") && e.target.closest("summary [data-key]")) e.preventDefault();
+    if (e.target.closest("[data-done]")) setEditing(false);
+    if (e.target.closest("[data-reset]") && confirm("Throw away the edits made on this phone and go back to the values in the file?")) {
+      edits = {}; store.set(EDIT_KEY, edits); location.reload();
+    }
+  });
+  main.addEventListener("keydown", e => { if (e.key === " " && e.target.closest("summary [data-key]")) e.stopPropagation(); });
+
+  renderCars();
+  showModel(ui.model);
+  showView(ui.view);
 })();
 </script>
 </body>
