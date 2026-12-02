@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Changan Sidekick</title>
+<script>
+/* =====================================================================
+   EDIT YOUR DATA HERE
+   ---------------------------------------------------------------------
+   Everything the app shows comes from this one block. Change the text
+   between the quotes, save the file, reload. Keep the commas and quotes.
+   ===================================================================== */
+const DATA = {
+  models: [
+    {
+      id: "s07",
+      name: "Deepal S07",
+      tagline: "Mid-size electric SUV",
+      specs: {
+        price:    "£XX,XXX (fill in)",
+        range:    "XXX miles WLTP",
+        battery:  "XX kWh",
+        boot:     "XXX litres",
+        charging: "XXX kW DC / XX kW AC",
+        warranty: "X years / XXX,XXX miles"
+      },
+      milesPerKwh: 3.5,   // used by the running-cost calculator
+      rivals: [
+        { rival: "Tesla Model Y",  point: "Write your comparison point here." },
+        { rival: "Kia EV6",        point: "Write your comparison point here." },
+        { rival: "Skoda Enyaq",    point: "Write your comparison point here." }
+      ]
+    },
+    {
+      id: "s05ev",
+      name: "Deepal S05 EV",
+      tagline: "Compact electric SUV",
+      specs: {
+        price:    "£XX,XXX (fill in)",
+        range:    "XXX miles WLTP",
+        battery:  "XX kWh",
+        boot:     "XXX litres",
+        charging: "XXX kW DC / XX kW AC",
+        warranty: "X years / XXX,XXX miles"
+      },
+      milesPerKwh: 3.8,
+      rivals: [
+        { rival: "MG ZS EV",       point: "Write your comparison point here." },
+        { rival: "BYD Atto 3",     point: "Write your comparison point here." },
+        { rival: "Kia Niro EV",    point: "Write your comparison point here." }
+      ]
+    },
+    {
+      id: "s05phev",
+      name: "Deepal S05 PHEV",
+      tagline: "Plug-in hybrid SUV",
+      specs: {
+        price:    "£XX,XXX (fill in)",
+        range:    "XX miles electric / XXX miles total",
+        battery:  "XX kWh",
+        boot:     "XXX litres",
+        charging: "XX kW DC / X kW AC",
+        warranty: "X years / XXX,XXX miles"
+      },
+      milesPerKwh: 3.2,
+      rivals: [
+        { rival: "Toyota RAV4 PHEV", point: "Write your comparison point here." },
+        { rival: "BYD Seal U DM-i",  point: "Write your comparison point here." },
+        { rival: "Kia Sportage PHEV",point: "Write your comparison point here." }
+      ]
+    }
+  ],
+
+  objections: [
+    { worry: "I've never heard of Changan / Deepal.",
+      answer: "Your answer here." },
+    { worry: "What if I run out of charge on a long trip?",
+      answer: "Your answer here." },
+    { worry: "Chinese cars — what about resale value?",
+      answer: "Your answer here." },
+    { worry: "How long does the battery last?",
+      answer: "Your answer here." },
+    { worry: "Where do I get it serviced?",
+      answer: "Your answer here." },
+    { worry: "I don't have a driveway / home charger.",
+      answer: "Your answer here." }
+  ],
+
+  // Starting values for the running-cost calculator
+  calculator: {
+    weeklyMiles: 150,
+    kwhPrice: 0.25,      // £ per kWh at home
+    petrolPrice: 1.40,   // £ per litre
+    petrolMpg: 45        // the petrol car you're comparing against
+  }
+};
+/* ======================= END OF DATA ======================= */
+</script>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #181c24;
+    --card-2: #20252f;
+    --line: #2c3340;
+    --text: #eef1f6;
+    --muted: #9aa4b5;
+    --accent: #3ea6ff;
+    --accent-ink: #04121f;
+    --good: #3ddc97;
+    --warn: #ffb547;
+    --radius: 16px;
+    --nav-h: 72px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+    max-width: 640px; margin: 0 auto;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0 8px;
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  header h1 span { color: var(--accent); }
+  .edit-toggle {
+    min-height: 44px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font: inherit; font-size: 15px;
+  }
+  .edit-toggle[aria-pressed="true"] { background: var(--warn); color: #1d1300; border-color: var(--warn); }
+
+  h2 { font-size: 26px; margin: 12px 0 2px; }
+  .tagline { color: var(--muted); margin: 0 0 16px; }
+  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; }
+
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .spec {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    min-height: 88px;
+  }
+  .spec .label { font-size: 13px; color: var(--muted); }
+  .spec .value { font-size: 18px; font-weight: 650; margin-top: 4px; word-break: break-word; }
+  .spec.wide { grid-column: span 2; }
+
+  .item {
+    background: var(--card); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden;
+  }
+  .item summary {
+    list-style: none; cursor: pointer; padding: 18px 16px; min-height: 60px;
+    font-weight: 600; display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  }
+  .item summary::-webkit-details-marker { display: none; }
+  .item summary::after { content: "+"; font-size: 24px; color: var(--accent); line-height: 1; }
+  .item[open] summary::after { content: "−"; }
+  .item .body { padding: 0 16px 18px; color: #d4dae4; white-space: pre-wrap; }
+  .vs { color: var(--muted); font-weight: 500; }
+
+  [contenteditable="true"] {
+    outline: 2px dashed var(--warn); outline-offset: 3px; border-radius: 6px;
+    background: rgba(255,181,71,.06);
+  }
+  .edit-bar { display: none; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  body.editing .edit-bar { display: flex; }
+  .btn {
+    flex: 1; min-height: 56px; border-radius: 14px; border: 0; font: inherit; font-weight: 600;
+    background: var(--card-2); color: var(--text);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  /* calculator */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .stepper { display: flex; gap: 8px; }
+  .stepper button {
+    width: 60px; min-height: 60px; border-radius: 14px; border: 0;
+    background: var(--card-2); color: var(--text); font-size: 28px;
+  }
+  .stepper input, select {
+    flex: 1; min-width: 0; min-height: 60px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; font-size: 22px; font-weight: 600;
+    text-align: center; padding: 0 8px;
+  }
+  select { width: 100%; font-size: 18px; text-align: left; padding: 0 14px; appearance: none; }
+  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .result { background: var(--card); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .result .label { font-size: 14px; color: var(--muted); }
+  .result .big { font-size: 30px; font-weight: 750; margin-top: 4px; }
+  .result.ev .big { color: var(--good); }
+  .saving {
+    grid-column: span 2; background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.4);
+    border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .saving .big { font-size: 34px; font-weight: 800; color: var(--good); }
+
+  /* bottom nav – thumb zone */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: rgba(14,17,22,.96); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    backdrop-filter: blur(10px);
+  }
+  nav .row { display: flex; max-width: 640px; margin: 0 auto; }
+  nav button {
+    flex: 1; min-height: var(--nav-h); border: 0; background: none; color: var(--muted);
+    font: inherit; font-size: 12px; font-weight: 600; padding: 6px 2px; line-height: 1.2;
+  }
+  nav button b { display: block; font-size: 15px; margin-bottom: 2px; }
+  nav button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+
+  section[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Changan <span>Sidekick</span></h1>
+  <button class="edit-toggle" id="editToggle" aria-pressed="false">✎ Edit</button>
+</header>
+
+<main id="app"></main>
+
+<nav><div class="row" id="nav" role="tablist"></div></nav>
+
+<script>
+(function () {
+  const STORE_KEY = "changan-sidekick-edits-v1";
+  const SPEC_LABELS = [
+    ["price", "Price"], ["range", "Range"], ["battery", "Battery"],
+    ["boot", "Boot space"], ["charging", "Charging speed"], ["warranty", "Warranty"]
+  ];
+
+  // Edits made on the phone are stored in the browser and layered over DATA.
+  function loadEdits() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+  function saveEdits(e) { try { localStorage.setItem(STORE_KEY, JSON.stringify(e)); } catch (err) {} }
+  let edits = loadEdits();
+  const get = (key, fallback) => (key in edits ? edits[key] : fallback);
+
+  const app = document.getElementById("app");
+  const nav = document.getElementById("nav");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ed = (key, val) => `<span data-key="${key}">${esc(get(key, val))}</span>`;
+
+  const tabs = [];
+
+  // ---- model tabs ----
+  DATA.models.forEach(m => {
+    const specs = SPEC_LABELS.map(([k, label], i) =>
+      `<div class="spec${i === 0 ? " wide" : ""}"><div class="label">${label}</div>
+         <div class="value">${ed(`${m.id}.spec.${k}`, m.specs[k])}</div></div>`).join("");
+    const rivals = m.rivals.map((r, i) =>
+      `<details class="item"><summary><span><span class="vs">vs</span> ${ed(`${m.id}.rival.${i}.name`, r.rival)}</span></summary>
+         <div class="body">${ed(`${m.id}.rival.${i}.point`, r.point)}</div></details>`).join("");
+    tabs.push({
+      id: m.id, short: m.name.replace("Deepal ", ""), sub: m.name.includes("PHEV") ? "PHEV" : m.name.includes("EV") ? "EV" : "SUV",
+      html: `<h2>${esc(m.name)}</h2><p class="tagline">${esc(m.tagline)}</p>
+             <div class="specs">${specs}</div>
+             <h3>Vs rivals</h3>${rivals}`
+    });
+  });
+  // fix short labels: "S05 EV" -> "S05" with sub "EV"
+  tabs.forEach(t => { t.short = t.short.split(" ")[0]; });
+
+  // ---- objections ----
+  tabs.push({
+    id: "obj", short: "Worries", sub: "answers",
+    html: `<h2>Objections</h2><p class="tagline">Tap a worry to see your answer.</p>` +
+      DATA.objections.map((o, i) =>
+        `<details class="item"><summary>${ed(`obj.${i}.worry`, o.worry)}</summary>
+           <div class="body">${ed(`obj.${i}.answer`, o.answer)}</div></details>`).join("")
+  });
+
+  // ---- calculator ----
+  const c = DATA.calculator;
+  tabs.push({
+    id: "calc", short: "£ Costs", sub: "EV vs petrol",
+    html: `<h2>Running costs</h2><p class="tagline">Monthly fuel cost, EV vs petrol.</p>
+      <div class="field"><label for="cModel">Car</label>
+        <select id="cModel">${DATA.models.map((m, i) => `<option value="${i}">${esc(m.name)} (${m.milesPerKwh} mi/kWh)</option>`).join("")}</select></div>
+      ${stepper("weeklyMiles", "Weekly miles", c.weeklyMiles, 10, 0)}
+      ${stepper("kwhPrice", "Home electricity (£ per kWh)", c.kwhPrice, 0.01, 2)}
+      ${stepper("petrolPrice", "Petrol (£ per litre)", c.petrolPrice, 0.01, 2)}
+      ${stepper("petrolMpg", "Petrol car mpg", c.petrolMpg, 1, 0)}
+      <div class="results">
+        <div class="result ev"><div class="label">EV / month</div><div class="big" id="rEv">–</div></div>
+        <div class="result"><div class="label">Petrol / month</div><div class="big" id="rPetrol">–</div></div>
+        <div class="saving"><div class="label">Customer saves</div><div class="big" id="rSave">–</div>
+          <div class="note" id="rYear"></div></div>
+      </div>
+      <p class="note">Assumes all charging at home. Uses UK gallons (4.546 L). Monthly = weekly × 52 ÷ 12.</p>`
+  });
+
+  function stepper(id, label, val, step, dp) {
+    return `<div class="field"><label for="${id}">${label}</label><div class="stepper">
+      <button type="button" data-step="${id}" data-d="-${step}" aria-label="Decrease">−</button>
+      <input id="${id}" type="number" inputmode="decimal" step="${step}" value="${val}" data-dp="${dp}">
+      <button type="button" data-step="${id}" data-d="${step}" aria-label="Increase">+</button></div></div>`;
+  }
+
+  // ---- render ----
+  app.innerHTML = tabs.map(t => `<section id="tab-${t.id}" hidden>${t.html}
+     ${t.id !== "calc" ? `<div class="edit-bar"><button class="btn" data-reset>Reset to file</button>
+       <button class="btn primary" data-done>Done</button></div>
+       <p class="note edit-hint" hidden>Edits save on this phone only. To make them permanent, update the DATA list at the top of the file.</p>` : ""}
+     </section>`).join("");
+  nav.innerHTML = tabs.map(t => `<button role="tab" data-tab="${t.id}"><b>${esc(t.short)}</b>${esc(t.sub)}</button>`).join("");
+
+  function show(id) {
+    tabs.forEach(t => {
+      document.getElementById("tab-" + t.id).hidden = t.id !== id;
+      nav.querySelector(`[data-tab="${t.id}"]`).setAttribute("aria-selected", t.id === id);
+    });
+    try { localStorage.setItem(STORE_KEY + ".tab", id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  nav.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) show(b.dataset.tab); });
+  let start = tabs[0].id;
+  try { const s = localStorage.getItem(STORE_KEY + ".tab"); if (tabs.some(t => t.id === s)) start = s; } catch (e) {}
+  show(start);
+
+  // ---- edit mode ----
+  const toggle = document.getElementById("editToggle");
+  function setEditing(on) {
+    document.body.classList.toggle("editing", on);
+    toggle.setAttribute("aria-pressed", on);
+    toggle.textContent = on ? "✓ Done" : "✎ Edit";
+    document.querySelectorAll("[data-key]").forEach(el => el.contentEditable = on);
+    document.querySelectorAll(".edit-hint").forEach(el => el.hidden = !on);
+    if (on) document.querySelectorAll("#app details").forEach(d => d.open = true);
+  }
+  toggle.addEventListener("click", () => setEditing(!document.body.classList.contains("editing")));
+  app.addEventListener("input", e => {
+    const el = e.target.closest("[data-key]"); if (!el) return;
+    edits[el.dataset.key] = el.innerText; saveEdits(edits);
+  });
+  // stop taps on editable summary text from collapsing the card
+  app.addEventListener("click", e => {
+    if (document.body.classList.contains("editing") && e.target.closest("summary [data-key]")) e.preventDefault();
+    if (e.target.closest("[data-done]")) setEditing(false);
+    if (e.target.closest("[data-reset]") && confirm("Discard all edits made on this phone and go back to the file's values?")) {
+      edits = {}; saveEdits(edits); location.reload();
+    }
+  });
+  app.addEventListener("keydown", e => {
+    if (e.key === " " && e.target.closest("summary [data-key]")) e.stopPropagation();
+  });
+
+  // ---- calculator logic ----
+  const $ = id => document.getElementById(id);
+  const gbp = n => "£" + n.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  function calc() {
+    const miles = +$("weeklyMiles").value || 0;
+    const kwh = +$("kwhPrice").value || 0;
+    const petrol = +$("petrolPrice").value || 0;
+    const mpg = +$("petrolMpg").value || 0;
+    const mpk = DATA.models[+$("cModel").value].milesPerKwh || 1;
+    const monthlyMiles = miles * 52 / 12;
+    const ev = monthlyMiles / mpk * kwh;
+    const pet = mpg > 0 ? monthlyMiles / mpg * 4.546 * petrol : 0;
+    $("rEv").textContent = gbp(ev);
+    $("rPetrol").textContent = gbp(pet);
+    const save = pet - ev;
+    $("rSave").textContent = (save < 0 ? "−" : "") + gbp(Math.abs(save)) + " / mo";
+    $("rYear").textContent = `That's ${gbp(Math.abs(save) * 12)} a year (${Math.round(monthlyMiles)} miles/month).`;
+  }
+  document.getElementById("tab-calc").addEventListener("input", calc);
+  document.getElementById("tab-calc").addEventListener("change", calc);
+  document.getElementById("tab-calc").addEventListener("click", e => {
+    const b = e.target.closest("[data-step]"); if (!b) return;
+    const inp = $(b.dataset.step), dp = +inp.dataset.dp;
+    inp.value = Math.max(0, (+inp.value || 0) + +b.dataset.d).toFixed(dp);
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
